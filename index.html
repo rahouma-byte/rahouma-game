@@ -115,22 +115,34 @@
         #chess-board {
             width: 100%;
             max-width: 600px;
+            height: auto;
             margin: 0 auto;
-            aspect-ratio: 1;
             display: grid;
             grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
             border: 5px solid #3d2817;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
             border-radius: 10px;
             overflow: hidden;
+            aspect-ratio: 1 / 1;
+        }
+        
+        #chess-board::before {
+            content: '';
+            width: 0;
+            padding-bottom: 100%;
+            grid-row: 1 / 1;
+            grid-column: 1 / 1;
         }
 
         .square {
-            aspect-ratio: 1;
+            width: 100%;
+            height: 100%;
+            min-height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 3em;
+            font-size: clamp(2em, 8vw, 3em);
             cursor: pointer;
             transition: all 0.3s;
             position: relative;
@@ -356,8 +368,25 @@
         @media (max-width: 768px) {
             .hero h1 { font-size: 42px; }
             .game-info { grid-template-columns: 1fr; }
-            #chess-board { font-size: 0.6em; }
             .nav-links { display: none; }
+            .logo { font-size: 24px; }
+            #chess-board { 
+                max-width: 90vw;
+                border: 3px solid #3d2817;
+            }
+            .square {
+                min-height: 35px;
+                font-size: clamp(1.5em, 6vw, 2.5em);
+            }
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .control-btn {
+                width: 100%;
+                padding: 12px 20px;
+                font-size: 16px;
+            }
         }
     </style>
 </head>
@@ -606,27 +635,4 @@
                     if (isValidMove(row, col, r, c)) {
                         moves.push([r, c]);
                     }
-                }
-            }
-            
-            return moves;
-        }
-
-        function updateTurn() {
-            const turnDiv = document.getElementById('turn');
-            if (currentTurn === 'white') {
-                turnDiv.innerHTML = '⚪ دور اللاعب الأبيض ♔';
-                turnDiv.style.background = 'rgba(255, 255, 255, 0.15)';
-            } else {
-                turnDiv.innerHTML = '⚫ دور اللاعب الأسود ♚';
-                turnDiv.style.background = 'rgba(0, 0, 0, 0.85)';
-            }
-        }
-
-        function checkWin() {
-            let whiteKing = false, blackKing = false;
-            
-            for (let row = 0; row < 8; row++) {
-                for (let col = 0; col < 8; col++) {
-                    if (board[row][col] === '♔') whiteKing = true;
-                    if (board[row][
+       

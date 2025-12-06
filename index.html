@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rahouma Games - لعبة الشطرنج الاحترافية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f3460 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 25px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid #ffd700;
+            box-shadow: 0 10px 50px rgba(255, 215, 0, 0.4);
+        }
+
+        .nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4e, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: logoGlow 2s infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.5); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 19px;
+            transition: all 0.4s;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 215, 0, 0.2);
+            color: #ffd700;
+            transform: translateY(-3px);
+        }
+
+        .hero {
+            margin-top: 120px;
+            padding: 100px 40px;
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(255, 215, 0, 0.15) 0%, transparent 70%);
+        }
+
+        .hero h1 {
+            font-size: 72px;
+            margin-bottom: 25px;
+            background: linear-gradient(45deg, #ffd700, #fff, #ffd700);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .hero p {
+            font-size: 26px;
+            color: #ddd;
+            margin-bottom: 50px;
+        }
+
+        .game-container {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 50px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 30px;
+            box-shadow: 0 20px 80px rgba(255, 215, 0, 0.3);
+            border: 3px solid rgba(255, 215, 0, 0.4);
+        }
+
+        #chess-board {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            aspect-ratio: 1;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            border: 5px solid #3d2817;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .square {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .square.light {
+            background: linear-gradient(135deg, #f0d9b5 0%, #e8d1ad 100%);
+        }
+
+        .square.dark {
+            background: linear-gradient(135deg, #b58863 0%, #9d7555 100%);
+        }
+
+        .square:hover {
+            transform: scale(0.95);
+            box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .square.selected {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%) !important;
+            box-shadow: inset 0 0 30px rgba(255, 215, 0, 0.8);
+        }
+
+        .square.possible-move {
+            background: linear-gradient(135deg, #90ee90 0%, #7cdb7c 100%) !important;
+        }
+
+        .square.possible-move::after {
+            content: '●';
+            position: absolute;
+            font-size: 0.5em;
+            color: rgba(0, 100, 0, 0.6);
+        }
+
+        .piece {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.4));
+            animation: pieceAppear 0.5s;
+        }
+
+        @keyframes pieceAppear {
+            from { transform: scale(0) rotate(180deg); opacity: 0; }
+            to { transform: scale(1) rotate(0); opacity: 1; }
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 215, 0, 0.5));
+            border: 2px solid #ffd700;
+            color: #ffd700;
+            padding: 15px 35px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .turn-indicator {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 3px solid #ffd700;
+            border-radius: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .game-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(255, 215, 0, 0.05) 100%);
+            padding: 35px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            transition: all 0.4s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.4);
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 215, 0, 0.1) 100%);
+        }
+
+        .info-card h3 {
+            color: #ffd700;
+            font-size: 26px;
+            margin-bottom: 18px;
+        }
+
+        .info-card p {
+            line-height: 1.8;
+            font-size: 17px;
+            color: #ddd;
+        }
+
+        .coming-soon {
+            margin-top: 80px;
+            text-align: center;
+            padding: 80px 40px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15) 0%, rgba(15, 52, 96, 0.3) 100%);
+            border-radius: 30px;
+            border: 3px solid rgba(255, 215, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coming-soon::before {
+            content: '🎮';
+            position: absolute;
+            font-size: 200px;
+            opacity: 0.05;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .coming-soon h2 {
+            font-size: 54px;
+            color: #ffd700;
+            margin-bottom: 25px;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .coming-soon p {
+            font-size: 24px;
+            color: #ddd;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-card {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            transition: all 0.4s;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #ffd700;
+            box-shadow: 0 20px 50px rgba(255, 215, 0, 0.4);
+        }
+
+        .game-card .icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .game-card h4 {
+            color: #ffd700;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .game-card p {
+            color: #aaa;
+            font-size: 16px;
+        }
+
+        .footer {
+            margin-top: 120px;
+            padding: 50px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.9);
+            border-top: 3px solid #ffd700;
+        }
+
+        .developer-tag {
+            font-size: 32px;
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 25px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 42px; }
+            .game-info { grid-template-columns: 1fr; }
+            #chess-board { font-size: 0.6em; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">👑 RAHOUMA GAMES 👑</div>
+            <ul class="nav-links">
+                <li><a href="#home">🏠 الرئيسية</a></li>
+                <li><a href="#game">🎮 اللعبة</a></li>
+                <li><a href="#coming">🔥 قريباً</a></li>
+                <li><a href="#about">ℹ️ عن المطور</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="hero" id="home">
+        <h1>♔ الشطرنج الملكي الاحترافي ♚</h1>
+        <p>✨ تجربة شطرنج احترافية - العب مجاناً الآن! ✨</p>
+    </div>
+
+    <div class="game-container" id="game">
+        <div class="turn-indicator" id="turn">⚪ دور اللاعب الأبيض ♔</div>
+        
+        <div class="controls">
+            <button class="control-btn" onclick="resetGame()">🔄 لعبة جديدة</button>
+            <button class="control-btn" onclick="undoMove()">↩️ تراجع</button>
+        </div>
+
+        <div id="chess-board"></div>
+
+        <div class="game-info">
+            <div class="info-card">
+                <h3>⭐ مميزات اللعبة</h3>
+                <p>
+                    🎨 تصميم احترافي وأنيق<br>
+                    ♟️ قطع شطرنج واضحة وجميلة<br>
+                    ✨ تأثيرات بصرية مذهلة<br>
+                    🎯 سهلة الاستخدام<br>
+                    💾 حفظ تلقائي<br>
+                    🏆 لاعب ضد لاعب<br>
+                    📱 تعمل على جميع الأجهزة<br>
+                    🚀 سريعة وسلسة
+                </p>
+            </div>
+            <div class="info-card">
+                <h3>🎮 طريقة اللعب</h3>
+                <p>
+                    🖱️ اضغط على القطعة لاختيارها<br>
+                    ✅ المربعات الخضراء = حركات ممكنة<br>
+                    👆 اضغط على المربع للتحريك<br>
+                    🔄 استخدم زر "تراجع" للرجوع<br>
+                    ⚔️ اقضِ على ملك الخصم للفوز<br>
+                    🎯 خطط بذكاء واستمتع<br>
+                    🤝 العب مع أصدقائك<br>
+                    🏅 كن بطل الشطرنج!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="coming-soon" id="coming">
+        <h2>🔥 ألعاب قادمة - انتظرونا! 🔥</h2>
+        <p>نعمل على تطوير ألعاب جديدة ومذهلة قريباً جداً</p>
+        
+        <div class="games-grid">
+            <div class="game-card">
+                <div class="icon">🎯</div>
+                <h4>لعبة XO متطورة</h4>
+                <p>لعبة XO بذكاء اصطناعي وتحديات مثيرة</p>
+            </div>
+            <div class="game-card">
+                <div class="icon">🃏</div>
+                <h4>لعبة الورق</h4>
+                <p>ألعاب ورق كلاسيكية بتصميم عصري</p>
+            </div>
+            <div class="game-card">
+                <div class="icon">🧩</div>
+                <h4>ألغاز ذكية</h4>
+                <p>تحديات عقلية وألغاز مشوقة</p>
+            </div>
+            <div class="game-card">
+                <div class="icon">🎲</div>
+                <h4>ألعاب الطاولة</h4>
+                <p>طاولة، دومينو، والمزيد</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer" id="about">
+        <div class="developer-tag">👨‍💻 تطوير وتصميم: RAHOUMA 🎮</div>
+        <p style="color: #aaa; font-size: 19px; margin-bottom: 15px;">
+            مطور ألعاب ومواقع احترافية | متخصص في التطبيقات التفاعلية
+        </p>
+        <p style="color: #ffd700; font-size: 20px;">
+            ✨ مصنوع بحب وشغف لعشاق الألعاب حول العالم ✨
+        </p>
+        <p style="color: #888; font-size: 16px; margin-top: 20px;">
+            © 2024 RAHOUMA GAMES - جميع الحقوق محفوظة
+        </p>
+    </footer>
+
+    <script>
+        const pieces = {
+            white: {
+                king: '♔', queen: '♕', rook: '♖',
+                bishop: '♗', knight: '♘', pawn: '♙'
+            },
+            black: {
+                king: '♚', queen: '♛', rook: '♜',
+                bishop: '♝', knight: '♞', pawn: '♟'
+            }
+        };
+
+        let board = [];
+        let selectedSquare = null;
+        let currentTurn = 'white';
+        let moveHistory = [];
+
+        function initBoard() {
+            board = [
+                ['♜','♞','♝','♛','♚','♝','♞','♜'],
+                ['♟','♟','♟','♟','♟','♟','♟','♟'],
+                ['','','','','','','',''],
+                ['','','','','','','',''],
+                ['','','','','','','',''],
+                ['','','','','','','',''],
+                ['♙','♙','♙','♙','♙','♙','♙','♙'],
+                ['♖','♘','♗','♕','♔','♗','♘','♖']
+            ];
+            renderBoard();
+            updateTurn();
+        }
+
+        function renderBoard() {
+            const boardDiv = document.getElementById('chess-board');
+            boardDiv.innerHTML = '';
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const square = document.createElement('div');
+                    square.className = 'square ' + ((row + col) % 2 === 0 ? 'light' : 'dark');
+                    square.dataset.row = row;
+                    square.dataset.col = col;
+                    
+                    if (board[row][col]) {
+                        const piece = document.createElement('span');
+                        piece.className = 'piece';
+                        piece.textContent = board[row][col];
+                        square.appendChild(piece);
+                    }
+                    
+                    square.addEventListener('click', () => handleSquareClick(row, col));
+                    boardDiv.appendChild(square);
+                }
+            }
+        }
+
+        function handleSquareClick(row, col) {
+            const piece = board[row][col];
+            
+            if (selectedSquare) {
+                const [selectedRow, selectedCol] = selectedSquare;
+                const selectedPiece = board[selectedRow][selectedCol];
+                
+                if (row === selectedRow && col === selectedCol) {
+                    selectedSquare = null;
+                    renderBoard();
+                    return;
+                }
+                
+                if (isValidMove(selectedRow, selectedCol, row, col)) {
+                    moveHistory.push(JSON.parse(JSON.stringify(board)));
+                    board[row][col] = selectedPiece;
+                    board[selectedRow][selectedCol] = '';
+                    selectedSquare = null;
+                    currentTurn = currentTurn === 'white' ? 'black' : 'white';
+                    renderBoard();
+                    updateTurn();
+                    checkWin();
+                } else {
+                    if (piece && isPieceOfCurrentPlayer(piece)) {
+                        selectedSquare = [row, col];
+                        renderBoard();
+                        highlightSquare(row, col);
+                        showPossibleMoves(row, col);
+                    }
+                }
+            } else {
+                if (piece && isPieceOfCurrentPlayer(piece)) {
+                    selectedSquare = [row, col];
+                    renderBoard();
+                    highlightSquare(row, col);
+                    showPossibleMoves(row, col);
+                }
+            }
+        }
+
+        function isPieceOfCurrentPlayer(piece) {
+            const whitePieces = Object.values(pieces.white);
+            const blackPieces = Object.values(pieces.black);
+            
+            if (currentTurn === 'white') {
+                return whitePieces.includes(piece);
+            } else {
+                return blackPieces.includes(piece);
+            }
+        }
+
+        function isValidMove(fromRow, fromCol, toRow, toCol) {
+            const targetPiece = board[toRow][toCol];
+            if (targetPiece && isPieceOfCurrentPlayer(targetPiece)) {
+                return false;
+            }
+            return true;
+        }
+
+        function highlightSquare(row, col) {
+            const squares = document.querySelectorAll('.square');
+            squares.forEach(sq => {
+                if (parseInt(sq.dataset.row) === row && parseInt(sq.dataset.col) === col) {
+                    sq.classList.add('selected');
+                }
+            });
+        }
+
+        function showPossibleMoves(row, col) {
+            const piece = board[row][col];
+            const moves = getPossibleMoves(row, col, piece);
+            
+            moves.forEach(([r, c]) => {
+                const squares = document.querySelectorAll('.square');
+                squares.forEach(sq => {
+                    if (parseInt(sq.dataset.row) === r && parseInt(sq.dataset.col) === c) {
+                        sq.classList.add('possible-move');
+                    }
+                });
+            });
+        }
+
+        function getPossibleMoves(row, col, piece) {
+            const moves = [];
+            
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (isValidMove(row, col, r, c)) {
+                        moves.push([r, c]);
+                    }
+                }
+            }
+            
+            return moves;
+        }
+
+        function updateTurn() {
+            const turnDiv = document.getElementById('turn');
+            if (currentTurn === 'white') {
+                turnDiv.innerHTML = '⚪ دور اللاعب الأبيض ♔';
+                turnDiv.style.background = 'rgba(255, 255, 255, 0.15)';
+            } else {
+                turnDiv.innerHTML = '⚫ دور اللاعب الأسود ♚';
+                turnDiv.style.background = 'rgba(0, 0, 0, 0.85)';
+            }
+        }
+
+        function checkWin() {
+            let whiteKing = false, blackKing = false;
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (board[row][col] === '♔') whiteKing = true;
+                    if (board[row][
